@@ -1,0 +1,71 @@
+name: Build store assets
+
+# On the first run this workflow unpacks the source payload in .bootstrap,
+# verifies it, builds and tests the game, then commits the generated store
+# assets (cover, screenshots, zip) back to main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Unpack source payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d .bootstrap ]; then
+            cat .bootstrap/game.b64.* | base64 -d | gunzip > game.js
+            cat .bootstrap/levels.b64.* | base64 -d | gunzip > levels.js
+            cat .bootstrap/tar.b64.* | base64 -d | tar xzf - -C .
+            node tools/build-levels.js
+            sha256sum -c .bootstrap/SHA256SUMS
+            rm -rf .bootstrap
+          fi
+
+      - name: Install test tools
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Solver checks (30 levels + 14 endless puzzles)
+        run: node tools/test-levels.js
+
+      - name: Draw cover.png
+        run: node tools/make-cover.js
+
+      - name: Headless browser test (all levels, endless, touch) and screenshots
+        working-directory: tools
+        run: node test-e2e.js
+
+      - name: Pack tide-locks.zip
+        run: |
+          touch -t 202612270000 index.html style.css levels.js game.js
+          rm -f tide-locks.zip
+          zip -X -9 -j tide-locks.zip index.html style.css levels.js game.js
+          unzip -l tide-locks.zip
+          sha256sum tide-locks.zip
+          ls -l tide-locks.zip
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Build store assets: cover, screenshots, tide-locks.zip"
+          git push
