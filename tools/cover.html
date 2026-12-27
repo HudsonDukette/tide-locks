@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tide Locks cover</title>
+<style>html,body{margin:0;background:#040913}canvas{display:block}</style></head>
+<body><canvas id="c" width="630" height="500"></canvas>
+<script>
+/* Tide Locks store cover, 630x500, drawn in code. Navy and cyan only. */
+(function () {
+  var c = document.getElementById('c'), x = c.getContext('2d'), W = 630, H = 500, TAU = Math.PI * 2;
+  var F = "'DejaVu Sans', 'Segoe UI', Arial, sans-serif";
+  function rr(a, b, w, h, r) { r = Math.min(r, w / 2, h / 2); x.beginPath(); x.moveTo(a + r, b); x.lineTo(a + w - r, b); x.arcTo(a + w, b, a + w, b + r, r); x.lineTo(a + w, b + h - r); x.arcTo(a + w, b + h, a + w - r, b + h, r); x.lineTo(a + r, b + h); x.arcTo(a, b + h, a, b + h - r, r); x.lineTo(a, b + r); x.arcTo(a, b, a + r, b, r); x.closePath(); }
+  function fillRR(a, b, w, h, r, f, s, lw) { rr(a, b, w, h, r); if (f) { x.fillStyle = f; x.fill(); } if (s) { x.strokeStyle = s; x.lineWidth = lw || 1.5; x.stroke(); } }
+  // backdrop
+  var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2242'); g.addColorStop(0.55, '#07172e'); g.addColorStop(1, '#040b18');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  var rg = x.createRadialGradient(315, 10, 10, 315, 10, 420); rg.addColorStop(0, 'rgba(55,190,240,0.26)'); rg.addColorStop(0.5, 'rgba(20,90,150,0.08)'); rg.addColorStop(1, 'rgba(6,18,36,0)');
+  x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  for (var k = 0; k < 4; k++) {
+    x.beginPath();
+    var yb = H - 12 - k * 14, amp = 5 + k * 2, ph = 0.8 + k * 1.7, wl = 110 + k * 28;
+    for (var px = -10; px <= W + 10; px += 10) { var yy = yb + Math.sin(px / wl + ph) * amp + Math.sin(px / (wl * 0.37) - ph * 1.3) * amp * 0.3; if (px === -10) x.moveTo(px, yy); else x.lineTo(px, yy); }
+    x.strokeStyle = 'rgba(63,227,255,' + (0.05 + (3 - k) * 0.035) + ')'; x.lineWidth = 1.5; x.stroke();
+  }
+  function rnd(i) { var v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); }
+  for (var i = 0; i < 34; i++) { x.beginPath(); x.arc(rnd(i) * W, rnd(i + 50) * H, 1 + rnd(i + 99) * 2.2, 0, TAU); x.fillStyle = 'rgba(120,220,255,' + (0.06 + rnd(i + 20) * 0.14) + ')'; x.fill(); }
+
+  // title
+  x.save();
+  x.font = '800 66px ' + F; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  var word = 'TIDE LOCKS', sp = 6, ws = [], tot = 0, j;
+  for (j = 0; j < word.length; j++) { var wj = x.measureText(word[j]).width; ws.push(wj); tot += wj + sp; }
+  tot -= sp;
+  var tx = W / 2 - tot / 2, ty = 118;
+  var tg = x.createLinearGradient(0, ty - 56, 0, ty + 8); tg.addColorStop(0, '#eafdff'); tg.addColorStop(0.48, '#6ceaff'); tg.addColorStop(1, '#1a97c6');
+  x.shadowColor = 'rgba(63,227,255,0.6)'; x.shadowBlur = 24; x.fillStyle = tg;
+  for (j = 0; j < word.length; j++) { x.fillText(word[j], tx, ty); tx += ws[j] + sp; }
+  x.restore();
+  // wave line
+  x.beginPath();
+  for (var wx = 150; wx <= 480; wx += 5) { var wy = 140 + Math.sin(wx * 0.055 + 0.6) * 4; if (wx === 150) x.moveTo(wx, wy); else x.lineTo(wx, wy); }
+  x.strokeStyle = 'rgba(110,236,255,0.8)'; x.lineWidth = 2.4; x.lineCap = 'round'; x.stroke();
+  // subtitle
+  x.font = '700 11px ' + F; x.fillStyle = '#9cc6e0'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  var sub = 'A CALM PUZZLE OF GATES, CHANNELS AND RISING WATER', sp2 = 1.5, sw = [], st = 0;
+  for (j = 0; j < sub.length; j++) { var w2 = x.measureText(sub[j]).width; sw.push(w2); st += w2 + sp2; }
+  st -= sp2; var sx = W / 2 - st / 2;
+  for (j = 0; j < sub.length; j++) { x.fillText(sub[j], sx, 168); sx += sw[j] + sp2; }
+
+  // board
+  var s = 74, gap = 4, gx = 83, gy = 226, gw = 6 * s + 5 * gap, gh = 2 * s + 6;
+  fillRR(gx - 12, gy - 12, gw + 24, gh + 24, 18, 'rgba(7,23,44,0.85)', 'rgba(70,160,215,0.3)', 1.5);
+  function cx(c) { return gx + c * (s + gap); }
+  function cy(r) { return gy + r * (s + 6); }
+  function cellBase(X, Y) { fillRR(X + 1.5, Y + 1.5, s - 3, s - 3, 9.5, '#0b2038', 'rgba(75,165,220,0.28)', 1.2); }
+  function port(side, mx, my) { var d = s / 2; if (side === 0) return [mx, my - d]; if (side === 1) return [mx + d, my]; if (side === 2) return [mx, my + d]; return [mx - d, my]; }
+  function pipe(X, Y, mask, body, core, w, dash) {
+    var mx = X + s / 2, my = Y + s / 2;
+    x.save(); x.lineCap = 'round'; x.beginPath();
+    for (var p = 0; p < 4; p++) if (mask & (1 << p)) { var q = port(p, mx, my); x.moveTo(mx, my); x.lineTo(q[0], q[1]); }
+    x.strokeStyle = '#051527'; x.lineWidth = w + s * 0.115; x.stroke();
+    x.strokeStyle = body; x.lineWidth = w; x.stroke();
+    if (dash) x.setLineDash(dash);
+    x.strokeStyle = core; x.lineWidth = Math.max(2, w * 0.3); x.stroke();
+    x.setLineDash([]);
+    x.beginPath(); x.arc(mx, my, w * 0.64, 0, TAU); x.fillStyle = '#051527'; x.fill();
+    x.beginPath(); x.arc(mx, my, w * 0.64 - s * 0.045, 0, TAU); x.fillStyle = body; x.fill();
+    x.beginPath(); x.arc(mx, my, w * 0.2, 0, TAU); x.fillStyle = core; x.fill();
+    x.restore();
+  }
+  function rotMask(m, k) { var o = 0; for (var p = 0; p < 4; p++) if (m & (1 << p)) o |= 1 << ((p + k) & 3); return o; }
+  function spring(X, Y, d) {
+    cellBase(X, Y);
+    var mx = X + s / 2, my = Y + s / 2, R = s * 0.3;
+    var gg = x.createRadialGradient(mx - R * 0.35, my - R * 0.35, R * 0.1, mx, my, R);
+    gg.addColorStop(0, '#a4f5ff'); gg.addColorStop(0.45, '#27a8d2'); gg.addColorStop(1, '#0a4a6c');
+    x.beginPath(); x.arc(mx, my, R, 0, TAU); x.fillStyle = gg; x.fill();
+    x.lineWidth = 3.6; x.strokeStyle = '#082c47'; x.stroke();
+    x.save(); x.beginPath(); x.arc(mx, my, R - 1, 0, TAU); x.clip();
+    for (var k2 = 0; k2 < 3; k2++) { var p2 = (0.25 + k2 / 3) % 1; x.beginPath(); x.arc(mx, my, R * (0.12 + p2 * 0.95), 0, TAU); x.strokeStyle = 'rgba(215,251,255,' + (0.55 * (1 - p2)) + ')'; x.lineWidth = 2.2; x.stroke(); }
+    x.restore();
+    var dx = d === 1 ? 1 : 0, dy = d === 2 ? 1 : 0, ppx = -dy, ppy = dx, ox = mx + dx * R * 0.9, oy = my + dy * R * 0.9;
+    x.fillStyle = '#effdff'; x.beginPath();
+    x.moveTo(ox + dx * s * 0.14, oy + dy * s * 0.14);
+    x.lineTo(ox - dx * s * 0.03 + ppx * s * 0.1, oy - dy * s * 0.03 + ppy * s * 0.1);
+    x.lineTo(ox - dx * s * 0.03 - ppx * s * 0.1, oy - dy * s * 0.03 - ppy * s * 0.1);
+    x.closePath(); x.fill(); x.strokeStyle = '#06243c'; x.lineWidth = 1.6; x.stroke();
+  }
+  function basin(X, Y) {
+    cellBase(X, Y);
+    var mx = X + s / 2, my = Y + s / 2, R = s * 0.33;
+    x.beginPath(); x.arc(mx, my, R, 0, TAU); x.fillStyle = '#0a2038'; x.fill();
+    var rw = R - s * 0.06;
+    var gg = x.createRadialGradient(mx - R * 0.25, my - R * 0.3, R * 0.08, mx, my, R);
+    gg.addColorStop(0, '#c8fbff'); gg.addColorStop(0.45, '#43dcff'); gg.addColorStop(1, '#0f6d93');
+    x.beginPath(); x.arc(mx, my, rw, 0, TAU); x.fillStyle = gg; x.fill();
+    for (var k2 = 0; k2 < 3; k2++) { var p2 = (0.2 + k2 / 3) % 1; x.beginPath(); x.arc(mx, my, (rw - 2) * (0.2 + p2 * 0.75), 0, TAU); x.strokeStyle = 'rgba(230,253,255,' + (0.55 * (1 - p2)) + ')'; x.lineWidth = 2; x.stroke(); }
+    x.save(); x.shadowColor = 'rgba(63,227,255,0.9)'; x.shadowBlur = 16; x.beginPath(); x.arc(mx, my, R, 0, TAU); x.lineWidth = 4.8; x.strokeStyle = '#a8f5ff'; x.stroke(); x.restore();
+  }
+  function valve(X, Y) {
+    cellBase(X, Y);
+    var mx = X + s / 2, my = Y + s / 2, w = s * 0.3;
+    pipe(X, Y, rotMask(10, 0), '#1b8fb8', '#7cecff', w, null);
+    x.beginPath(); x.arc(mx, my, s * 0.195, 0, TAU); x.fillStyle = '#062a45'; x.fill(); x.strokeStyle = '#76ebff'; x.lineWidth = 2.7; x.stroke();
+    x.strokeStyle = '#e0fcff'; x.lineWidth = 3.8; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(mx - s * 0.105, my); x.lineTo(mx + s * 0.115, my); x.stroke();
+    x.beginPath(); x.moveTo(mx + s * 0.03, my - s * 0.085); x.lineTo(mx + s * 0.115, my); x.lineTo(mx + s * 0.03, my + s * 0.085); x.stroke();
+  }
+  function rock(X, Y) {
+    fillRR(X + 2, Y + 2, s - 4, s - 4, 12, '#081626', 'rgba(70,140,190,0.14)', 1);
+    var mx = X + s / 2, my = Y + s / 2, blobs = [[-0.1, 0.1, 0.25, 0.19], [0.13, -0.05, 0.22, 0.17], [-0.03, -0.16, 0.17, 0.13]];
+    for (var i2 = 0; i2 < blobs.length; i2++) { var b = blobs[i2]; x.beginPath(); x.ellipse(mx + b[0] * s, my + b[1] * s, b[2] * s, b[3] * s, (i2 - 1) * 0.35, 0, TAU); x.fillStyle = i2 === 1 ? '#12314f' : '#0f2a46'; x.fill(); x.strokeStyle = 'rgba(40,95,140,0.55)'; x.lineWidth = 1.2; x.stroke(); }
+  }
+  var cells = [
+    [0, 0, 'spring'], [1, 0, 'straight'], [2, 0, 'elbow1'], [3, 0, 'basin'], [4, 0, 'rock'], [5, 0, 'basin'],
+    [0, 1, 'empty'], [1, 1, 'empty'], [2, 1, 'elbow3'], [3, 1, 'fork2'], [4, 1, 'valve'], [5, 1, 'elbow2']
+  ];
+  // elbow1 = rot1 (ports S,W); elbow3 = rot3 (ports N,E); elbow2 (entry W exit N) = rot1 (ports S,W): water enters from W exits N
+  cells.forEach(function (cc) {
+    var X = cx(cc[0]), Y = cy(cc[1]), t = cc[2];
+    if (t === 'empty') { fillRR(X + 1.5, Y + 1.5, s - 3, s - 3, 9.5, 'rgba(9,25,46,0.8)', 'rgba(70,150,200,0.10)', 1); return; }
+    if (t === 'rock') return rock(X, Y);
+    if (t === 'spring') return spring(X, Y, 1);
+    if (t === 'basin') return basin(X, Y);
+    if (t === 'valve') return valve(X, Y);
+    cellBase(X, Y);
+    var mx = X + s / 2, my = Y + s / 2;
+    if (t === 'straight') pipe(X, Y, rotMask(5, 1), '#1b8fb8', '#7cecff', s * 0.3, null);
+    if (t === 'elbow1') pipe(X, Y, rotMask(6, 1), '#1b8fb8', '#7cecff', s * 0.3, null);
+    if (t === 'elbow3') pipe(X, Y, rotMask(6, 3), '#1b8fb8', '#7cecff', s * 0.3, null);
+    if (t === 'elbow2') {
+      // elbow with ports W + N
+      pipe(X, Y, (1 << 3) | (1 << 0), '#1b8fb8', '#7cecff', s * 0.3, null);
+    }
+    if (t === 'fork2') pipe(X, Y, rotMask(14, 2), '#1ea6d4', '#8df3ff', s * 0.29, null);
+  });
+  // sparkle water dots along the route
+  function dot(px, py, r) {
+    x.save(); x.shadowColor = 'rgba(63,227,255,0.95)'; x.shadowBlur = 14;
+    x.beginPath(); x.arc(px, py, r, 0, TAU); x.fillStyle = '#eafdff'; x.fill(); x.restore();
+  }
+  function ctr(c, r) { return [cx(c) + s / 2, cy(r) + s / 2]; }
+  (function () {
+    var segs = [[[0, 0], [1, 0], 0.55], [[1, 0], [2, 0], 0.6], [[2, 0], [2, 1], 0.5], [[2, 1], [3, 1], 0.62], [[3, 1], [3, 0], 0.55], [[3, 1], [4, 1], 0.6], [[4, 1], [5, 1], 0.5], [[5, 1], [5, 0], 0.62]];
+    segs.forEach(function (sg) {
+      var a = ctr(sg[0][0], sg[0][1]), b = ctr(sg[1][0], sg[1][1]), p = sg[2];
+      var ex = a[0] + (b[0] - a[0]) * p, ey = a[1] + (b[1] - a[1]) * p;
+      x.strokeStyle = 'rgba(63,227,255,0.55)'; x.lineWidth = 6; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(a[0] + (b[0] - a[0]) * Math.max(0, p - 0.28), a[1] + (b[1] - a[1]) * Math.max(0, p - 0.28)); x.lineTo(ex, ey); x.stroke();
+      dot(ex, ey, 6.4);
+    });
+  })();
+
+  // footer
+  x.font = '700 12px ' + F; x.fillStyle = '#8fbad6'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillText('30 LEVELS  ·  ENDLESS TIDES  ·  PAR SCORES', W / 2, 456);
+  // three stars
+  function star(cxs, cys, r, filled) {
+    x.beginPath();
+    for (var i3 = 0; i3 < 10; i3++) { var a3 = -Math.PI / 2 + i3 * Math.PI / 5, rad = i3 % 2 === 0 ? r : r * 0.46; var px3 = cxs + Math.cos(a3) * rad, py3 = cys + Math.sin(a3) * rad; if (i3 === 0) x.moveTo(px3, py3); else x.lineTo(px3, py3); }
+    x.closePath();
+    if (filled) { var sg2 = x.createLinearGradient(cxs, cys - r, cxs, cys + r); sg2.addColorStop(0, '#d9fbff'); sg2.addColorStop(0.5, '#5fe8ff'); sg2.addColorStop(1, '#1fa9d0'); x.shadowColor = 'rgba(63,227,255,0.75)'; x.shadowBlur = r * 0.9; x.fillStyle = sg2; x.fill(); x.shadowBlur = 0; }
+    else { x.fillStyle = 'rgba(16,44,74,0.7)'; x.fill(); x.strokeStyle = '#2c5c84'; x.lineWidth = 1.2; x.stroke(); }
+  }
+  star(W / 2 - 26, 482, 9, true); star(W / 2, 482, 9, true); star(W / 2 + 26, 482, 9, false);
+})();
+</script></body></html>
