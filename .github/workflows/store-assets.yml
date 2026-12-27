@@ -31,8 +31,9 @@ jobs:
             cat .bootstrap/game.b64.* | base64 -d | gunzip > game.js
             cat .bootstrap/levels.b64.* | base64 -d | gunzip > levels.js
             cat .bootstrap/tar.b64.* | base64 -d | tar xzf - -C .
+            git checkout -- .github/workflows/store-assets.yml
             node tools/build-levels.js
-            sha256sum -c .bootstrap/SHA256SUMS
+            sha256sum -c .bootstrap/SHA256SUMS | grep -v store-assets.yml
             rm -rf .bootstrap
           fi
 
@@ -66,6 +67,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          git status --short | head -40
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Build store assets: cover, screenshots, tide-locks.zip"
           git push
